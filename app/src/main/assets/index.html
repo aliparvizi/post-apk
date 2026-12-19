@@ -116,15 +116,32 @@ textarea{resize:vertical}
       <p class="msg" id="s-msg" role="status"></p>
     </form>
     <div class="panel" style="margin-top:12px">
+      <strong>شخصی‌سازی لیبل</strong>
+      <p style="margin:4px 0 10px;color:var(--muted)">این تنظیمات فقط روی کادر مهر لیبل اثر می‌گذارد؛ نام، تلفن، آدرس و بارکد تغییر نمی‌کند.</p>
+      <label class="f">اندازه‌ی فونت لیبل
+        <select id="fontScale">
+          <option value="0.8">کوچک</option>
+          <option value="1" selected>معمولی</option>
+          <option value="1.3">بزرگ</option>
+          <option value="1.6">خیلی بزرگ</option>
+        </select>
+      </label>
+      <label class="f">نام یا متن اختصاصی (به‌جای «دفتر پیشخوان»)<input type="text" id="logoText" maxlength="40" placeholder="مثلاً: فروشگاه آنلاین شما"></label>
+      <label class="filebtn" style="text-align:center">آپلود لوگوی اختصاصی<input type="file" id="logoFile" accept="image/*" hidden></label>
+      <div id="logoPreview" style="margin:8px 0;display:none"><img id="logoImg" alt="لوگو" style="max-width:80px;max-height:80px;border-radius:8px"></div>
+      <div class="row"><button type="button" id="logoReset">بازگشت به طرح پیش‌فرض</button></div>
+      <p class="msg" id="set-msg" role="status"></p>
+    </div>
+    <div class="panel" style="margin-top:12px">
       <strong>پشتیبان اطلاعات</strong>
       <p style="margin:4px 0 10px;color:var(--muted)">فایل پشتیبان شامل اطلاعات مشتری‌هاست. آن را جای امن نگه دارید.</p>
-      <div class="row"><button type="button" id="export">گرفتن فایل پشتیبان</button><label class="filebtn" style="text-align:center">بازیابی از فایل<input type="file" id="import" accept=".json,application/json" hidden></label></div>
+      <div class="row"><button type="button" id="export">گرفتن فایل پشتیبان</button><button type="button" id="exportCsv">خروجی اکسل (CSV)</button><label class="filebtn" style="text-align:center">بازیابی از فایل<input type="file" id="import" accept=".json,application/json" hidden></label></div>
       <p class="msg" id="k-msg" role="status"></p>
     </div>
   </section>
   <footer>تمامی حقوق این نرم‌افزار متعلق به شرکت تجارت الکترونیک پیشخوان خلیج فارس می‌باشد.</footer>
 </main>
-<div class="bar"><button type="button" id="make" disabled>ساخت PDF لیبل‌ها</button></div>
+<div class="bar"><label style="display:inline-flex;align-items:center;gap:6px;margin-inline-end:8px;color:#fff"><span style="white-space:nowrap;font-size:13px">تعداد نسخه</span><input type="number" id="copies" min="1" max="20" value="1" style="width:52px"></label><button type="button" id="make" disabled>ساخت PDF لیبل‌ها</button></div>
 
 <div id="preview" hidden role="dialog" aria-label="پیش‌نمایش لیبل‌ها">
   <header><button type="button" class="primary" id="pdfsave">ذخیره‌ی PDF</button><button type="button" id="pdfclose">انصراف</button></header>
@@ -281,23 +298,23 @@ function addrRows(d){
     [['آدرس',d.addr]]
   ].filter(row=>row.some(([,v])=>v));
 }
-function section(ctx,kind,x,y,w,h,d,rightReserve,boxW,k){
-  k=k||1;
+function section(ctx,kind,x,y,w,h,d,rightReserve,boxW,k,fs){
+  k=k||1;fs=fs||1;const kf=k*fs;
   const pad=22*k,rx=x+w-rightReserve,colL=x+pad+(boxW?boxW+26*k:0);
-  ctx.save();ctx.textAlign='left';ctx.font='700 '+(24*k)+'px Vazirmatn,Tahoma,sans-serif';ctx.fillStyle='#888';
-  ctx.fillText(kind==='from'?'FROM:':'TO:',x+pad,y+38*k);
+  ctx.save();ctx.textAlign='left';ctx.font='700 '+(24*kf)+'px Vazirmatn,Tahoma,sans-serif';ctx.fillStyle='#888';
+  ctx.fillText(kind==='from'?'FROM:':'TO:',x+pad,y+38*kf);
   ctx.restore();
-  ctx.textAlign='right';ctx.fillStyle='#000';ctx.font='800 '+(42*k)+'px Vazirmatn,Tahoma,sans-serif';
-  ctx.fillText((kind==='from'?'نام و نام خانوادگی فرستنده: ':'نام و نام خانوادگی گیرنده: ')+(d.name||''),rx-pad,y+46*k);
-  dotline(ctx,colL,rx-pad,y+58*k,k);
-  let yy=y+98*k;const size=30*k;
+  ctx.textAlign='right';ctx.fillStyle='#000';ctx.font='800 '+(42*kf)+'px Vazirmatn,Tahoma,sans-serif';
+  ctx.fillText((kind==='from'?'نام و نام خانوادگی فرستنده: ':'نام و نام خانوادگی گیرنده: ')+(d.name||''),rx-pad,y+46*kf);
+  dotline(ctx,colL,rx-pad,y+58*kf,k);
+  let yy=y+98*kf;const size=30*kf;
   ctx.font='400 '+size+'px Vazirmatn,Tahoma,sans-serif';
   for(const row of addrRows(d)){
     ctx.fillText(row.map(([l,v])=>l+'  '+(v||'')).join('    '),rx-pad,yy);
     dotline(ctx,colL,rx-pad,yy+12*k,k);
     yy+=size*1.5;
   }
-  ctx.font='400 '+(30*k)+'px Vazirmatn,Tahoma,sans-serif';
+  ctx.font='400 '+(30*kf)+'px Vazirmatn,Tahoma,sans-serif';
   const phoneY=Math.max(yy+12*k,y+h-34*k);
   ctx.fillText('تماس: '+(d.phone||'')+'      کد پستی: '+(d.post||''),rx-pad,phoneY);
   dotline(ctx,colL,rx-pad,phoneY+10*k,k);
@@ -307,9 +324,9 @@ function section(ctx,kind,x,y,w,h,d,rightReserve,boxW,k){
     return {bx,by,bs};
   }
 }
-function drawLabel(ctx,x,y,w,h,sender,r,k){
+function drawLabel(ctx,x,y,w,h,sender,r,k,opts){
   /* a real 2x2 grid matching the official domestic-address form: FROM-fields|stamp cell on top, ops(barcode)|TO-fields cell below */
-  k=k||1;
+  k=k||1;opts=opts||{};const fs=opts.fs||1,kf=k*fs;
   const fromH=Math.round(h*0.46),toY=y+fromH,toH=h-fromH-40*k;
   const stampW=300*k,opsW=380*k,vx1=x+w-stampW,vx2=x+opsW;
   ctx.lineWidth=Math.max(2,5*k);ctx.strokeStyle='#000';ctx.strokeRect(x,y,w,h);
@@ -319,18 +336,27 @@ function drawLabel(ctx,x,y,w,h,sender,r,k){
   ctx.beginPath();ctx.moveTo(vx2,toY);ctx.lineTo(vx2,y+h);ctx.stroke();
 
   /* cell 1: sender fields */
-  section(ctx,'from',x,y,vx1-x,fromH,sender,0,0,k);
+  section(ctx,'from',x,y,vx1-x,fromH,sender,0,0,k,fs);
 
-  /* cell 2: office stamp (stands in for "محل الصاق تمبر") */
+  /* cell 2: office stamp (stands in for "محل الصاق تمبر"), or the office's own logo/text if set */
   const stampCx=vx1+(x+w-vx1)/2,markR=Math.min(58*k,(fromH-170*k)/2);
-  officeMark(ctx,stampCx,y+fromH*0.34,markR);
-  ctx.font='700 '+(26*k)+'px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillStyle='#1e40af';
-  ctx.fillText('دفتر پیشخوان',stampCx,y+fromH*0.34+markR+38*k);
-  ctx.fillText('خلیج فارس تهران',stampCx,y+fromH*0.34+markR+72*k);
+  if(opts.logoImg){
+    const sz=markR*2;
+    ctx.drawImage(opts.logoImg,stampCx-markR,y+fromH*0.34-markR,sz,sz);
+    if(opts.logoText){
+      ctx.font='700 '+(26*kf)+'px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillStyle='#1e40af';
+      ctx.fillText(opts.logoText,stampCx,y+fromH*0.34+markR+38*kf);
+    }
+  }else{
+    officeMark(ctx,stampCx,y+fromH*0.34,markR);
+    ctx.font='700 '+(26*kf)+'px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillStyle='#1e40af';
+    ctx.fillText(opts.logoText||'دفتر پیشخوان',stampCx,y+fromH*0.34+markR+38*kf);
+    if(!opts.logoText)ctx.fillText('خلیج فارس تهران',stampCx,y+fromH*0.34+markR+72*kf);
+  }
 
   /* cell 3: محل درج عملیات پستی -- the tracking QR goes here */
-  ctx.font='400 '+(22*k)+'px Vazirmatn,Tahoma,sans-serif';ctx.fillStyle='#777';ctx.textAlign='center';
-  ctx.fillText('محل درج عملیات پستی',x+opsW/2,toY+28*k);
+  ctx.font='400 '+(22*kf)+'px Vazirmatn,Tahoma,sans-serif';ctx.fillStyle='#777';ctx.textAlign='center';
+  ctx.fillText('محل درج عملیات پستی',x+opsW/2,toY+28*kf);
   const m=qrMatrix(payload(r));
   if(m){
     const n=m.length,tile=document.createElement('canvas');tile.width=n;tile.height=n;
@@ -341,20 +367,20 @@ function drawLabel(ctx,x,y,w,h,sender,r,k){
   }
 
   /* cell 4: recipient fields */
-  section(ctx,'to',vx2,toY,(x+w)-vx2,toH,r,0,0,k);
+  section(ctx,'to',vx2,toY,(x+w)-vx2,toH,r,0,0,k,fs);
 
   /* footer disclaimer, full width under both bottom cells */
-  ctx.font='400 '+(22*k)+'px Vazirmatn,Tahoma,sans-serif';ctx.fillStyle='#555';ctx.textAlign='center';
+  ctx.font='400 '+(22*kf)+'px Vazirmatn,Tahoma,sans-serif';ctx.fillStyle='#555';ctx.textAlign='center';
   ctx.fillText('قبل از تحویل بسته حتماً از سلامت کالا اطمینان حاصل فرمائید.',x+w/2,y+h-14*k);
 }
 const PER=4; /* one A4 sheet = four full-width labels, stacked, cut between them */
-function drawPage(sender,items){
+function drawPage(sender,items,opts){
   const c=document.createElement('canvas');c.width=PW;c.height=PH;
   const ctx=c.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,PW,PH);
   ctx.direction='rtl';ctx.textBaseline='alphabetic';
   const LH=Math.floor(PH/PER);
-  items.forEach((r,i)=>{ if(i<PER) drawLabel(ctx,0,i*LH,PW,LH,sender,r,1); });
+  items.forEach((r,i)=>{ if(i<PER) drawLabel(ctx,0,i*LH,PW,LH,sender,r,1,opts); });
   ctx.save();ctx.setLineDash([22,16]);ctx.strokeStyle='#aaa';ctx.lineWidth=2;
   for(let i=1;i<PER;i++){ctx.beginPath();ctx.moveTo(0,i*LH);ctx.lineTo(PW,i*LH);ctx.stroke()}
   ctx.restore();
@@ -384,7 +410,35 @@ function buildPdf(jpegs){
 /* ---------- storage: private per-user database, else this browser ---------- */
 const $=id=>document.getElementById(id);
 function blankParty(){const o={name:'',phone:'',post:''};ADDRKEYS.forEach(k=>o[k]='');return o}
-const state={sender:blankParty(),list:[],editing:null,ready:false};
+const state={sender:blankParty(),settings:{fontScale:1,logo:'',logoText:''},list:[],editing:null,ready:false};
+function resizeImage(file,maxSize){
+  return new Promise((resolve,reject)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        if(w>maxSize||h>maxSize){const s=maxSize/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.onerror=()=>reject(new Error('bad image'));
+      img.src=fr.result;
+    };
+    fr.onerror=()=>reject(new Error('read failed'));
+    fr.readAsDataURL(file);
+  });
+}
+function loadImage(src){
+  return new Promise(resolve=>{
+    if(!src){resolve(null);return}
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src=src;
+  });
+}
 let store=null,downloads=null;
 const KEY='post-labels-v1';
 function localStore(){
@@ -395,8 +449,9 @@ function localStore(){
 }
 function apply(docs){
   state.sender=Object.assign(blankParty(),docs.sender);
-  state.list=Object.keys(docs).filter(k=>k!=='sender').map(k=>Object.assign({},docs[k],{id:k})).sort((a,b)=>(b.at||0)-(a.at||0));
-  fillSender();render();
+  state.settings=Object.assign({fontScale:1,logo:'',logoText:''},docs.settings);
+  state.list=Object.keys(docs).filter(k=>k!=='sender'&&k!=='settings').map(k=>Object.assign({},docs[k],{id:k})).sort((a,b)=>(b.at||0)-(a.at||0));
+  fillSender();fillSettings();render();
 }
 function enable(where){
   state.ready=true;$('where').textContent=where;$('r-save').disabled=false;$('s-save').disabled=false;render();
@@ -431,6 +486,25 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t
 let senderDirty=false;
 $('sform').oninput=()=>senderDirty=true;
 function fillSender(){if(!senderDirty)FKEYS.forEach(k=>$('s-'+k).value=state.sender[k]||'')}
+function fillSettings(){
+  const s=state.settings||{};
+  $('fontScale').value=String(s.fontScale||1);
+  $('logoText').value=s.logoText||'';
+  if(s.logo){$('logoImg').src=s.logo;$('logoPreview').style.display=''}else{$('logoPreview').style.display='none'}
+}
+function saveSettings(patch){
+  if(!state.ready)return;
+  store.set('settings',Object.assign({},state.settings,patch)).then(()=>say('set-msg','ذخیره شد.')).catch(()=>say('set-msg','ذخیره نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',true));
+}
+$('fontScale').onchange=()=>saveSettings({fontScale:Number($('fontScale').value)});
+$('logoText').onblur=()=>saveSettings({logoText:$('logoText').value.trim()});
+$('logoFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file||!state.ready)return;
+  if(!file.type.startsWith('image/'))return say('set-msg','فایل باید تصویر باشد.',true);
+  try{const dataUrl=await resizeImage(file,240);saveSettings({logo:dataUrl})}
+  catch(err){say('set-msg','تصویر خوانده نشد.',true)}
+};
+$('logoReset').onclick=()=>{if(!state.ready)return;store.set('settings',{fontScale:1,logo:'',logoText:''}).then(()=>say('set-msg','به طرح پیش‌فرض برگشت.')).catch(()=>say('set-msg','ذخیره نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',true))};
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function render(){
   const n=state.list.filter(r=>r.print).length;
@@ -462,8 +536,11 @@ async function mark(items,value){
 }
 $('all').onclick=()=>state.ready&&mark(state.list.slice(),true);
 $('none').onclick=()=>state.ready&&mark(state.list.slice(),false);
-function resetForm(){state.editing=null;$('rform').reset();$('r-cancel').hidden=true;$('r-save').textContent='ذخیره و گیرنده‌ی بعدی'}
+let dupArmed=false;
+function resetForm(){state.editing=null;dupArmed=false;$('rform').reset();$('r-cancel').hidden=true;$('r-save').textContent='ذخیره و گیرنده‌ی بعدی'}
 $('r-cancel').onclick=()=>{resetForm();say('r-msg','')};
+$('r-name').addEventListener('input',()=>{if(dupArmed){dupArmed=false;$('r-save').textContent=state.editing?'ذخیره‌ی تغییرات':'ذخیره و گیرنده‌ی بعدی'}});
+$('r-phone').addEventListener('input',()=>{if(dupArmed){dupArmed=false;$('r-save').textContent=state.editing?'ذخیره‌ی تغییرات':'ذخیره و گیرنده‌ی بعدی'}});
 $('rform').onsubmit=async e=>{
   e.preventDefault();if(!state.ready)return;
   const r={name:$('r-name').value.trim(),phone:latin($('r-phone').value),post:latin($('r-post').value)};
@@ -472,6 +549,13 @@ $('rform').onsubmit=async e=>{
   if(!/^0\d{10}$/.test(r.phone))return say('r-msg','تلفن باید ۱۱ رقم باشد و با صفر شروع شود.',true);
   if(r.post&&!/^\d{10}$/.test(r.post))return say('r-msg','کد پستی باید ۱۰ رقم باشد، یا خالی بماند.',true);
   if(!qrMatrix(payload(r)))return say('r-msg','متن برای QR بلند است. آدرس را کوتاه‌تر کنید.',true);
+  const dayAgo=Date.now()-24*3600*1000;
+  const dup=state.list.find(x=>x.id!==state.editing&&x.name===r.name&&x.phone===r.phone&&(x.at||0)>=dayAgo);
+  if(dup&&!dupArmed){
+    dupArmed=true;$('r-save').textContent='امروز ثبت شده — دوباره ذخیره شود؟';
+    say('r-msg','گیرنده‌ای با همین نام و تلفن امروز ثبت شده. برای ادامه دوباره روی ذخیره بزنید.',true);
+    return;
+  }
   const old=state.list.find(x=>x.id===state.editing);
   $('r-save').disabled=true;
   try{
@@ -491,32 +575,55 @@ let job=null;
 function closePreview(){job=null;$('preview').hidden=true;$('pages').textContent=''}
 $('pdfclose').onclick=closePreview;
 $('make').onclick=async()=>{
-  const items=state.list.filter(r=>r.print).reverse();
+  let items=state.list.filter(r=>r.print).reverse();
   if(!items.length)return;
   if(!state.sender.name){tab('sender');say('s-msg','اول مشخصات فرستنده را وارد و ذخیره کنید.',true);return}
+  const copies=Math.max(1,Math.min(20,parseInt($('copies').value,10)||1));
+  if(copies>1)items=items.flatMap(r=>Array(copies).fill(r));
   const me=job={items,jpegs:[]};
   $('preview').hidden=false;$('pages').textContent='';$('pdfsave').disabled=true;$('pvmsg').textContent='در حال ساخت پیش‌نمایش…';
   try{
     try{await Promise.race([Promise.all([document.fonts.load('400 40px Vazirmatn','ا'),document.fonts.load('800 40px Vazirmatn','ا')]),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+    const fs=Number(state.settings&&state.settings.fontScale)||1;
+    const logoImg=state.settings&&state.settings.logo?await loadImage(state.settings.logo):null;
+    const opts={fs,logoImg,logoText:(state.settings&&state.settings.logoText)||''};
     for(let i=0;i<items.length;i+=PER){
       await new Promise(r=>setTimeout(r,20));
       if(job!==me)return;
-      const url=drawPage(state.sender,items.slice(i,i+PER)).toDataURL('image/jpeg',0.92);
+      const url=drawPage(state.sender,items.slice(i,i+PER),opts).toDataURL('image/jpeg',0.92);
       const bin=atob(url.split(',')[1]),bytes=new Uint8Array(bin.length);
       for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
       me.jpegs.push(bytes);
       const img=el('img');img.src=url;img.alt='صفحه‌ی لیبل';$('pages').append(img);
     }
   }catch(e){$('pvmsg').textContent='ساخت پیش‌نمایش انجام نشد. تعداد کمتری تیک بزنید و دوباره امتحان کنید.';return}
-  $('pdfsave').disabled=!downloads;
-  $('pvmsg').textContent=downloads?items.length.toLocaleString('fa-IR')+' لیبل. اگر درست است، PDF را ذخیره کنید.':'در این نما ذخیره‌ی فایل ممکن نیست. صفحه را در برنامه یا سایت Claude باز کنید.';
+  $('pdfsave').disabled=false;
+  $('pvmsg').textContent=items.length.toLocaleString('fa-IR')+' لیبل. اگر درست است، PDF را ذخیره کنید.';
 };
+function mimeFor(filename){
+  if(filename.endsWith('.pdf'))return 'application/pdf';
+  if(filename.endsWith('.csv'))return 'text/csv;charset=utf-8';
+  if(filename.endsWith('.json'))return 'application/json';
+  return 'application/octet-stream';
+}
+function blobSave(filename,data){
+  try{
+    const blob=data instanceof Blob?data:new Blob([data],{type:mimeFor(filename)});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    return true;
+  }catch(e){return false}
+}
 async function saveFile(filename,data){
-  try{await downloads.save({filename,data});return ''}
-  catch(e){return e&&e.code==='declined'?'ذخیره لغو شد.':'ذخیره‌ی فایل انجام نشد. دوباره امتحان کنید.'}
+  if(downloads){
+    try{await downloads.save({filename,data});return ''}
+    catch(e){return e&&e.code==='declined'?'ذخیره لغو شد.':'ذخیره‌ی فایل انجام نشد. دوباره امتحان کنید.'}
+  }
+  return blobSave(filename,data)?'':'ذخیره‌ی فایل انجام نشد.';
 }
 $('pdfsave').onclick=async()=>{
-  const me=job;if(!me||!downloads)return;
+  const me=job;if(!me)return;
   $('pdfsave').disabled=true;
   const error=await saveFile('labels-'+new Date().toISOString().slice(0,10)+'.pdf',buildPdf(me.jpegs));
   if(error){$('pvmsg').textContent=error;$('pdfsave').disabled=false;return}
@@ -528,9 +635,17 @@ $('pdfsave').onclick=async()=>{
 /* ---------- backup ---------- */
 $('export').onclick=async()=>{
   if(!state.ready)return;
-  if(!downloads)return say('k-msg','در این نما ذخیره‌ی فایل ممکن نیست.',true);
   const error=await saveFile('labels-backup.json',JSON.stringify({sender:state.sender,receivers:state.list.map(plain)},null,1));
   say('k-msg',error||'فایل پشتیبان آماده شد.',!!error);
+};
+function csvEscape(v){const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+$('exportCsv').onclick=async()=>{
+  if(!state.ready)return;
+  const header=['نام','تلفن','استان','شهر','آدرس','کدپستی'];
+  const rows=state.list.map(r=>[r.name,r.phone,r.ostan,r.shahr,r.addr,r.post]);
+  const csv='\ufeff'+[header,...rows].map(row=>row.map(csvEscape).join(',')).join('\r\n');
+  const error=await saveFile('receivers-'+new Date().toISOString().slice(0,10)+'.csv',csv);
+  say('k-msg',error||'فایل اکسل آماده شد.',!!error);
 };
 $('import').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file||!state.ready)return;
