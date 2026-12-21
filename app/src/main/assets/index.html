@@ -44,6 +44,10 @@ textarea{resize:vertical}
 .item label{display:flex;gap:10px;align-items:center;flex:1;min-width:0;font-weight:800}
 .item p{margin:4px 0;color:var(--muted);overflow-wrap:anywhere}
 .item button{min-height:38px;padding:4px 10px;font-size:.9rem}
+.trk{margin-top:8px;padding-top:8px;border-top:1px dashed #c9d3e6;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.trk input{flex:1;min-width:190px;direction:ltr;text-align:left;letter-spacing:.5px}
+.trk .trkmsg{width:100%;color:#b42318;font-size:.85rem}
+.trk .ok{background:#e7f6ec}
 .empty{text-align:center;color:var(--muted);padding:26px 10px}
 .bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:4px solid var(--yellow);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
 .bar button{display:block;width:100%;max-width:588px;margin:0 auto;background:var(--yellow);color:var(--on-yellow);border:0;font-weight:800;font-size:1.1rem}
@@ -78,6 +82,7 @@ textarea{resize:vertical}
     <button type="button" role="tab" data-tab="add" aria-selected="true">ثبت گیرنده</button>
     <button type="button" role="tab" data-tab="bank" aria-selected="false">بانک گیرنده‌ها</button>
     <button type="button" role="tab" data-tab="sender" aria-selected="false">فرستنده</button>
+    <button type="button" role="tab" data-tab="mail" aria-selected="false">جیمیل</button>
   </nav>
 
   <section id="tab-add">
@@ -133,11 +138,47 @@ textarea{resize:vertical}
       <p class="msg" id="set-msg" role="status"></p>
     </div>
     <div class="panel" style="margin-top:12px">
+      <strong>متن پیامک کد رهگیری</strong>
+      <p style="margin:4px 0 10px;color:var(--muted)">به‌جای نام گیرنده <bdi dir="ltr">{name}</bdi> و به‌جای کد رهگیری <bdi dir="ltr">{code}</bdi> بنویسید. با زدن «پیامک» در بانک گیرنده‌ها، برنامه‌ی پیامک گوشی با این متن باز می‌شود و شما فقط ارسال را می‌زنید.</p>
+      <label class="f">متن پیامک<textarea id="smsText" rows="5" maxlength="400" style="width:100%;font:inherit;padding:8px;border:1px solid #c9d3e6;border-radius:8px"></textarea></label>
+      <div class="row"><button type="button" id="smsReset">متن پیش‌فرض</button></div>
+      <p class="msg" id="sms-msg" role="status"></p>
+    </div>
+    <div class="panel" style="margin-top:12px">
       <strong>پشتیبان اطلاعات</strong>
       <p style="margin:4px 0 10px;color:var(--muted)">فایل پشتیبان شامل اطلاعات مشتری‌هاست. آن را جای امن نگه دارید.</p>
       <div class="row"><button type="button" id="export">گرفتن فایل پشتیبان</button><button type="button" id="exportCsv">خروجی اکسل (CSV)</button><label class="filebtn" style="text-align:center">بازیابی از فایل<input type="file" id="import" accept=".json,application/json" hidden></label></div>
       <p class="msg" id="k-msg" role="status"></p>
     </div>
+  </section>
+
+  <section id="tab-mail" hidden>
+    <div class="panel">
+      <strong>دریافت خودکار کد رهگیری از جیمیل</strong>
+      <p style="margin:4px 0 10px;color:var(--muted)">ایمیل رسید مرسوله‌های تکی از سایت پست به جیمیل شما می‌آید. این بخش آن‌ها را می‌خواند و کد رهگیری را جلوی نام گیرنده‌ی درست ثبت می‌کند. دیگر نیازی به ورود دوباره نیست.</p>
+      <div id="gm-email-box" hidden>
+        <p><strong>آدرس جیمیل متصل:</strong> <bdi dir="ltr" id="gm-email"></bdi></p>
+        <p style="color:var(--muted)">برای دریافت مرسوله‌ها در برنامه، این آدرس را به متصدی پست بدهید تا ایمیل رسید مرسوله‌ها به آن ارسال شود.</p>
+        <div class="row"><button type="button" id="gm-copy-mail">کپی آدرس</button></div>
+      </div>
+      <label class="f">آدرس Web app (بعد از راه‌اندازی)<input type="url" id="gm-url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+      <div class="row"><button type="button" class="primary" id="gm-save">ذخیره</button><button type="button" id="gm-fetch">دریافت کدهای رهگیری</button></div>
+      <p class="msg" id="gm-msg" role="status"></p>
+      <div id="gm-res"></div>
+    </div>
+    <details class="panel" style="margin-top:12px">
+      <summary><strong>آموزش اتصال به جیمیل (یک‌بار، روی کامپیوتر راحت‌تر است)</strong></summary>
+      <ol style="line-height:2;padding-inline-start:20px">
+        <li>با همان جیمیلی که به متصدی پست می‌دهید وارد مرورگر شوید و به <bdi dir="ltr">script.google.com</bdi> بروید. روی «New project» بزنید.</li>
+        <li>همین‌جا دکمه‌ی «کپی اسکریپت» را بزنید (یک کلید خصوصی داخلش گذاشته می‌شود). متن پیش‌فرض ویرایشگر را پاک کنید، اسکریپت را بچسبانید و Save بزنید. اگر روی گوشی کپی می‌کنید و کار را روی کامپیوتر انجام می‌دهید، از «ارسال اسکریپت» استفاده کنید.</li>
+        <li>بالا سمت راست: Deploy ← New deployment ← چرخ‌دنده ← Web app. «Execute as» روی <bdi dir="ltr">Me</bdi> و «Who has access» روی <bdi dir="ltr">Anyone</bdi> باشد ← Deploy.</li>
+        <li>گوگل اجازه می‌خواهد. هشدار «Google hasn't verified this app» می‌آید چون اسکریپت را خودتان نوشته‌اید: Advanced ← Go to … (unsafe) ← Allow. توجه: متن اجازه می‌گوید «خواندن، نوشتن و حذف ایمیل». اسکریپت فقط ایمیل‌های <bdi dir="ltr">webpofficemail@post.ir</bdi> را می‌خواند و چیزی تغییر نمی‌دهد. بهتر است جیمیل جداگانه‌ای فقط برای پست داشته باشید.</li>
+        <li>«Web app URL» را کپی کنید و در کادر بالا بچسبانید. «ذخیره» و بعد «دریافت کدهای رهگیری» را بزنید.</li>
+      </ol>
+      <div class="row"><button type="button" id="gm-copy-script">کپی اسکریپت</button><button type="button" id="gm-share-script">ارسال اسکریپت</button></div>
+      <p class="msg" id="gm-smsg" role="status"></p>
+      <p style="color:var(--muted)">آدرس و کلید را به کسی ندهید؛ هر کس هر دو را داشته باشد می‌تواند نام و نشانی گیرنده‌ها را ببیند.</p>
+    </details>
   </section>
   <footer>تمامی حقوق این نرم‌افزار متعلق به شرکت تجارت الکترونیک پیشخوان خلیج فارس می‌باشد.</footer>
 </main>
@@ -473,14 +514,14 @@ async function boot(){
 }
 function say(id,text,bad){const e=$(id);e.textContent=text;e.classList.toggle('bad',!!bad)}
 const FAIL='ذخیره نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.';
-const plain=r=>{const o={name:r.name||'',phone:r.phone||'',post:r.post||'',print:!!r.print,at:r.at||Date.now()};ADDRKEYS.forEach(k=>o[k]=r[k]||'');return o};
+const plain=r=>{const o={name:r.name||'',phone:r.phone||'',post:r.post||'',print:!!r.print,at:r.at||Date.now(),track:r.track||''};ADDRKEYS.forEach(k=>o[k]=r[k]||'');return o};
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const latin=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).trim();
 
 /* ---------- screens ---------- */
 function tab(name){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
-  ['add','bank','sender'].forEach(t=>$('tab-'+t).hidden=t!==name);
+  ['add','bank','sender','mail'].forEach(t=>$('tab-'+t).hidden=t!==name);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 let senderDirty=false;
@@ -490,6 +531,8 @@ function fillSettings(){
   const s=state.settings||{};
   $('fontScale').value=String(s.fontScale||1);
   $('logoText').value=s.logoText||'';
+  showGmail();
+  if(document.activeElement!==$('smsText'))$('smsText').value=s.smsText||DEFAULT_SMS;
   if(s.logo){$('logoImg').src=s.logo;$('logoPreview').style.display=''}else{$('logoPreview').style.display='none'}
 }
 function saveSettings(patch){
@@ -504,8 +547,136 @@ $('logoFile').onchange=async e=>{
   try{const dataUrl=await resizeImage(file,240);saveSettings({logo:dataUrl})}
   catch(err){say('set-msg','تصویر خوانده نشد.',true)}
 };
-$('logoReset').onclick=()=>{if(!state.ready)return;store.set('settings',{fontScale:1,logo:'',logoText:''}).then(()=>say('set-msg','به طرح پیش‌فرض برگشت.')).catch(()=>say('set-msg','ذخیره نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',true))};
+$('logoReset').onclick=()=>{if(!state.ready)return;store.set('settings',Object.assign({},state.settings,{fontScale:1,logo:'',logoText:''})).then(()=>say('set-msg','به طرح پیش‌فرض برگشت.')).catch(()=>say('set-msg','ذخیره نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',true))};
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+
+/* ---------- tracking code, SMS, tracking viewer ---------- */
+const TRACK_URL='http://tracking.post.ir/?id=';
+const DEFAULT_SMS='مشتری گرامی {name}\nکد رهگیری پستی شما: {code}\nبرای رهگیری: tracking.post.ir\nبا تشکر از اعتماد شما';
+const validTrack=v=>/^[0-9A-Za-z]{10,30}$/.test(v);
+function smsText(r){const t=(state.settings&&state.settings.smsText)||DEFAULT_SMS;return t.split('{name}').join(r.name).split('{code}').join(r.track)}
+function openTrack(code){
+  if(window.AndroidSave&&AndroidSave.track)AndroidSave.track(code);
+  else window.open(TRACK_URL+encodeURIComponent(code),'_blank');
+}
+function sendSms(r){
+  const body=smsText(r);
+  if(window.AndroidSave&&AndroidSave.sms)AndroidSave.sms(r.phone,body);
+  else location.href='sms:'+r.phone+'?body='+encodeURIComponent(body);
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+}
+function trackRow(r){
+  const box=el('div',undefined,'trk'),inp=el('input'),msg=el('span','','trkmsg');
+  inp.type='tel';inp.maxLength=30;inp.placeholder='کد رهگیری پستی';inp.value=r.track||'';inp.setAttribute('inputmode','numeric');inp.setAttribute('aria-label','کد رهگیری '+r.name);
+  const btn=(t,fn,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=fn;return b};
+  const save=()=>{
+    const v=latin(inp.value).replace(/[\s-]/g,'');
+    if(v&&!validTrack(v)){msg.textContent='کد رهگیری درست نیست.';return}
+    if(v===(r.track||''))return;
+    msg.textContent='';
+    store.set(r.id,Object.assign(plain(r),{track:v})).catch(()=>{msg.textContent=FAIL});
+  };
+  inp.onchange=save;
+  box.append(inp,btn('ثبت',save));
+  if(r.track){
+    box.append(
+      btn('رهگیری',()=>openTrack(r.track)),
+      btn('پیامک',()=>sendSms(r)),
+      btn('کپی',async()=>{msg.textContent=(await copyText(r.track))?'کپی شد.':'کپی نشد.';msg.style.color='inherit'})
+    );
+  }
+  box.append(msg);
+  return box;
+}
+$('smsText').onblur=()=>{
+  const t=$('smsText').value.trim();
+  if(!t.includes('{code}'))return say('sms-msg','متن باید {code} داشته باشد.',true);
+  saveSettings({smsText:t});say('sms-msg','ذخیره شد.');
+};
+$('smsReset').onclick=()=>{$('smsText').value=DEFAULT_SMS;saveSettings({smsText:''});say('sms-msg','متن پیش‌فرض برگشت.')};
+
+/* ---------- Gmail bridge (Google Apps Script) ---------- */
+const SCRIPT_SRC="// لیبل پستی: پل جیمیل (Google Apps Script)\n// فقط ایمیل‌های فرستنده‌ی SENDER را می‌خواند و کد رهگیری، نام گیرنده و نشانی مقصد را برمی‌گرداند.\nvar KEY = '__KEY__';\nvar SENDER = 'webpofficemail@post.ir';\n\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  if (p.key !== KEY) return out({ error: 'کلید نادرست است' });\n  var days = Math.max(1, Math.min(90, Number(p.days) || 30));\n  return out({ email: Session.getEffectiveUser().getEmail(), items: collect(days) });\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction digits(s) {\n  return String(s).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; })\n                  .replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; });\n}\n\n// متن ایمیل مرسوله‌ی تکی: «گیرنده: ...»، «به مقصد: ...» و شماره‌ی ۲۴ رقمی مرسوله\nfunction parseSingle(body) {\n  var t = digits(body);\n  var code = (t.match(/(?:^|\\D)(\\d{24})(?:\\D|$)/) || [])[1];\n  var name = (t.match(/گیرنده[\\s\\u200e\\u200f]*[:：][\\s\\u200e\\u200f]*([^\\n\\r]+)/) || [])[1];\n  var addr = (t.match(/به مقصد[\\s\\u200e\\u200f]*[:：][\\s\\u200e\\u200f]*([^\\n\\r]+)/) || [])[1];\n  if (!code || !name) return null;\n  return { code: code, name: name.replace(/[\\u200e\\u200f]/g, '').trim(), address: (addr || '').replace(/[\\u200e\\u200f]/g, '').trim() };\n}\n\nfunction collect(days) {\n  var threads = GmailApp.search('from:' + SENDER + ' newer_than:' + days + 'd', 0, 100);\n  var seen = {}, items = [];\n  threads.forEach(function (t) {\n    t.getMessages().forEach(function (m) {\n      if (m.getFrom().indexOf(SENDER) < 0) return;\n      var r = parseSingle(m.getPlainBody());\n      if (!r || seen[r.code]) return;\n      seen[r.code] = true;\n      r.at = m.getDate().getTime();\n      items.push(r);\n    });\n  });\n  items.sort(function (a, b) { return a.at - b.at; });\n  return items;\n}\n\n// فقط برای بررسی PDF انبوه؛ نتیجه را در «Execution log» می‌بینید. (سرویس Drive API باید در Services اضافه شود.)\nfunction debugLastPdf() {\n  var threads = GmailApp.search('from:' + SENDER + ' has:attachment filename:pdf newer_than:30d', 0, 1);\n  if (!threads.length) { Logger.log('PDF پیدا نشد'); return; }\n  var msgs = threads[0].getMessages();\n  for (var i = msgs.length - 1; i >= 0; i--) {\n    var atts = msgs[i].getAttachments().filter(function (a) { return /pdf/i.test(a.getContentType()); });\n    if (!atts.length) continue;\n    try {\n      var f = Drive.Files.insert({ title: 'tmp-ocr', mimeType: 'application/vnd.google-apps.document' }, atts[0], { ocr: true, ocrLanguage: 'fa', convert: true });\n      Logger.log(DocumentApp.openById(f.id).getBody().getText());\n      Drive.Files.remove(f.id);\n    } catch (err) { Logger.log('خطا: ' + err); }\n    return;\n  }\n}\n";
+const gm=()=>Object.assign({url:'',key:'',email:'',done:[]},state.settings&&state.settings.gmail);
+function saveGm(patch){return store.set('settings',Object.assign({},state.settings,{gmail:Object.assign(gm(),patch)}))}
+const normFa=s=>latin(String(s||'')).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const nameKey=s=>normFa(s).split(' ').filter(Boolean).sort().join('');
+function nameScore(a,b){const x=nameKey(a),y=nameKey(b);if(!x||!y)return 0;return 1-lev(x,y)/Math.max(x.length,y.length)}
+function addrScore(addr,r){const ad=normFa(addr),toks=normFa(fullAddr(r)).split(' ').filter(t=>t.length>=3);if(!toks.length)return 0;return toks.filter(t=>ad.includes(t)).length/toks.length}
+function rank(it){return state.list.map(r=>({r,n:nameScore(it.name,r.name),a:addrScore(it.address,r)})).sort((x,y)=>(y.n+y.a*.3)-(x.n+x.a*.3))}
+function classify(it){
+  const sc=rank(it),best=sc[0];
+  if(!best)return{kind:'ask',sc};
+  if(best.r.track===it.code)return{kind:'have',sc};
+  const strong=sc.filter(x=>x.n>=.9);
+  if(best.n>=.9&&(best.a>=.3||strong.length===1)&&!best.r.track)return{kind:'auto',best,sc};
+  return{kind:'ask',sc};
+}
+const lbl=r=>r.name+(r.shahr?' ('+r.shahr+')':'');
+function showGmail(){
+  const g=gm();
+  $('gm-email-box').hidden=!g.email;$('gm-email').textContent=g.email||'';
+  if(document.activeElement!==$('gm-url'))$('gm-url').value=g.url||'';
+}
+async function ensureKey(){const g=gm();if(g.key)return g.key;const a=new Uint8Array(18);crypto.getRandomValues(a);const k=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');await saveGm({key:k});return k}
+async function scriptText(){return SCRIPT_SRC.replace('__KEY__',await ensureKey())}
+$('gm-copy-script').onclick=async()=>{if(!state.ready)return;say('gm-smsg',(await copyText(await scriptText()))?'اسکریپت کپی شد. در script.google.com بچسبانید.':'کپی نشد؛ «ارسال اسکریپت» را امتحان کنید.')};
+$('gm-share-script').onclick=async()=>{
+  if(!state.ready)return;const t=await scriptText();
+  if(window.AndroidSave&&AndroidSave.share){const b=btoa(unescape(encodeURIComponent(t)));AndroidSave.share('Code.gs.txt','text/plain',b)}
+  else say('gm-smsg','این گزینه فقط در برنامه‌ی اندروید کار می‌کند.',true)
+};
+$('gm-copy-mail').onclick=async()=>say('gm-msg',(await copyText(gm().email))?'آدرس کپی شد.':'کپی نشد.');
+$('gm-save').onclick=async()=>{
+  const u=$('gm-url').value.trim();
+  if(!/^https:\/\/script\.google\.com\/(macros\/s\/|a\/)[^\s]+\/exec$/.test(u))return say('gm-msg','آدرس باید با https://script.google.com شروع شود و به /exec ختم شود.',true);
+  try{await saveGm({url:u});say('gm-msg','ذخیره شد. «دریافت کدهای رهگیری» را بزنید.')}catch(e){say('gm-msg',FAIL,true)}
+};
+async function applyCode(r,code){await store.set(r.id,Object.assign(plain(r),{track:code}))}
+$('gm-fetch').onclick=async()=>{
+  const g=gm();if(!state.ready)return;
+  if(!g.url||!g.key)return say('gm-msg','اول اسکریپت را راه‌اندازی و آدرس را ذخیره کنید.',true);
+  say('gm-msg','در حال دریافت…');$('gm-fetch').disabled=true;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  try{
+    const res=await fetch(g.url+'?key='+encodeURIComponent(g.key)+'&days=30',{signal:ctl.signal});
+    const j=await res.json();
+    if(j.error)throw new Error(j.error);
+    if(j.email&&j.email!==g.email)await saveGm({email:j.email});
+    const done=new Set(g.done),fresh=(j.items||[]).filter(it=>it&&/^\d{24}$/.test(it.code)&&!done.has(it.code));
+    const ok=[],ask=[];
+    for(const it of fresh){const c=classify(it);
+      if(c.kind==='auto'){await applyCode(c.best.r,it.code);ok.push([c.best.r.name,it.code]);done.add(it.code)}
+      else if(c.kind==='have')done.add(it.code);
+      else ask.push({it,c})}
+    await saveGm({done:[...done].slice(-3000)});
+    drawGm(ok,ask,fresh.length);
+  }catch(e){say('gm-msg',e.name==='AbortError'?'پاسخی نیامد. اینترنت را بررسی کنید.':'دریافت نشد: '+(e.message||'خطا'),true)}
+  clearTimeout(tm);$('gm-fetch').disabled=false;
+};
+function drawGm(ok,ask,total){
+  const box=$('gm-res');box.textContent='';
+  say('gm-msg',total?('خودکار ثبت شد: '+ok.length.toLocaleString('fa-IR')+' | نیاز به تأیید: '+ask.length.toLocaleString('fa-IR')):'کد جدیدی نیست.');
+  ok.forEach(([n,c])=>{const p=el('p','✓ '+n+' ← ');const b=el('bdi',c);b.dir='ltr';p.append(b);box.append(p)});
+  ask.forEach(({it,c})=>{
+    const card=el('div',undefined,'item');
+    card.append(el('p','«'+it.name+'»'+(it.address?' — '+it.address:'')));
+    const code=el('p','کد: ');const b=el('bdi',it.code);b.dir='ltr';code.append(b);card.append(code);
+    const sel=el('select');sel.append(new Option('گیرنده را انتخاب کنید',''));
+    c.sc.slice(0,8).forEach(x=>sel.append(new Option(lbl(x.r)+(x.r.track?' (کد دارد)':''),x.r.id)));
+    if(c.sc[0]&&c.sc[0].n>=.6)sel.value=c.sc[0].r.id;
+    const row=el('div',undefined,'row'),ok2=el('button','ثبت'),skip=el('button','نادیده','danger');ok2.type=skip.type='button';
+    const finish=async()=>{const g2=gm();await saveGm({done:[...g2.done,it.code]});card.remove()};
+    ok2.onclick=async()=>{const r=state.list.find(x=>x.id===sel.value);if(!r)return say('gm-msg','گیرنده را انتخاب کنید.',true);
+      try{await applyCode(r,it.code);await finish()}catch(e){say('gm-msg',FAIL,true)}};
+    skip.onclick=()=>finish().catch(()=>say('gm-msg',FAIL,true));
+    row.append(sel,ok2,skip);card.append(row);box.append(card);
+  });
+}
 function render(){
   const n=state.list.filter(r=>r.print).length;
   $('make').disabled=!state.ready||!n;
@@ -524,7 +695,7 @@ function render(){
     del.onclick=()=>{if(!armed){armed=true;del.textContent='حذف شود؟';setTimeout(()=>{armed=false;del.textContent='حذف'},4000);return}
       if(state.editing===r.id)resetForm();store.del(r.id).catch(()=>say('b-msg',FAIL,true))};
     top.append(edit,del);
-    card.append(top,el('p',[r.phone,r.post?'کد پستی '+r.post:''].filter(Boolean).join('  |  ')),el('p',fullAddr(r)));
+    card.append(top,el('p',[r.phone,r.post?'کد پستی '+r.post:''].filter(Boolean).join('  |  ')),el('p',fullAddr(r)),trackRow(r));
     box.append(card);
   }
 }
@@ -559,7 +730,7 @@ $('rform').onsubmit=async e=>{
   const old=state.list.find(x=>x.id===state.editing);
   $('r-save').disabled=true;
   try{
-    await store.set(state.editing||newId(),plain(Object.assign(r,{print:old?old.print:true,at:old?old.at:Date.now()})));
+    await store.set(state.editing||newId(),plain(Object.assign(r,{print:old?old.print:true,at:old?old.at:Date.now(),track:old?old.track:''})));
     resetForm();say('r-msg','«'+r.name+'» ذخیره شد.');
   }catch(err){say('r-msg',FAIL,true)}
   $('r-save').disabled=false;
@@ -655,7 +826,7 @@ $('import').onchange=async e=>{
   try{
     if(!state.sender.name&&data.sender&&data.sender.name){const s={};FKEYS.forEach(k=>s[k]=String(data.sender[k]||''));await store.set('sender',s)}
     for(const x of data.receivers){
-      const rr={name:String(x.name||''),phone:String(x.phone||''),post:String(x.post||''),print:false,at:Number(x.at)||Date.now()};
+      const rr={name:String(x.name||''),phone:String(x.phone||''),post:String(x.post||''),print:false,at:Number(x.at)||Date.now(),track:String(x.track||'').replace(/[^0-9A-Za-z]/g,'').slice(0,30)};
       ADDRKEYS.forEach(k=>rr[k]=String(x[k]||''));
       const r=plain(rr);
       if(!r.name||have.has(key(r)))continue;

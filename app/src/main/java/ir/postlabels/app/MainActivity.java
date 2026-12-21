@@ -133,6 +133,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void track(String code) {
+            final String c = code == null ? "" : code.replaceAll("[^0-9A-Za-z]", "");
+            if (c.length() < 10 || c.length() > 30) return;
+            runOnUiThread(() -> {
+                Intent i = new Intent(MainActivity.this, TrackActivity.class);
+                i.putExtra("code", c);
+                startActivity(i);
+            });
+        }
+
+        @JavascriptInterface
+        public void sms(String phone, String body) {
+            final String p = phone == null ? "" : phone.replaceAll("[^0-9+]", "");
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + p));
+                    i.putExtra("sms_body", body == null ? "" : body);
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "برنامه‌ی پیامک پیدا نشد", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void share(String name, String mime, String base64) {
             try {
                 byte[] data = Base64.decode(base64, Base64.DEFAULT);
